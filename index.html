@@ -3,6 +3,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Verificação</title>
 <meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://pub-14a7d5e5ccac4b9eae9438738e3d37c3.r2.dev" crossorigin>
+<link rel="dns-prefetch" href="https://pub-14a7d5e5ccac4b9eae9438738e3d37c3.r2.dev">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
   :root{--coral:#ff6f61;--coral-dark:#e8554a;--ink:#1e1b1a;--muted:#6b6461;--bg:#fffaf8;--line:#ecdcd8}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -12,7 +16,7 @@
   h1{font-size:22px;font-weight:800;margin-bottom:8px}
   p.sub{color:var(--muted);font-size:15px;line-height:1.45;margin-bottom:22px}
 
-  .box{display:flex;align-items:center;gap:14px;width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 6px 18px rgba(0,0,0,.06);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;font:inherit;color:inherit;text-align:left}
+  .box{display:flex;align-items:center;gap:14px;width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:0 6px 18px rgba(0,0,0,.06);cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;font:inherit;color:inherit;text-align:left}
   .box:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
   .check{flex:0 0 30px;height:30px;border:2px solid #b9aeaa;border-radius:6px;display:grid;place-items:center;transition:border-color .2s,background .2s}
   .label{font-size:16px;font-weight:600}
@@ -69,6 +73,23 @@ const CONFIG = {
     }catch(e){ return CONFIG.DESTINO; }
   }
 
+  function prefetchDestino(url){
+    try{
+      const recursos = [
+        { href: url },
+        { href: "assets/bg.jpg", as: "image" },
+        { href: "assets/favicon.png", as: "image" }
+      ];
+      recursos.forEach(function(item){
+        const link = document.createElement("link");
+        link.rel = "prefetch";
+        link.href = item.href;
+        if(item.as) link.as = item.as;
+        document.head.appendChild(link);
+      });
+    }catch(e){}
+  }
+
   const box = document.getElementById("box");
   const status = document.getElementById("status");
   const bar = document.getElementById("bar");
@@ -78,9 +99,13 @@ const CONFIG = {
   box.addEventListener("click", function(){
     if(iniciado) return;
     iniciado = true;
+    box.disabled = true;
     box.classList.add("loading");
     box.setAttribute("aria-disabled","true");
     status.textContent = "Verificando…";
+
+    const targetUrl = destinoFinal();
+    prefetchDestino(targetUrl);
 
     setTimeout(function(){
       box.classList.remove("loading");
@@ -91,7 +116,7 @@ const CONFIG = {
       fill.style.transitionDuration = CONFIG.REDIRECIONAR_MS + "ms";
       requestAnimationFrame(()=>{ fill.style.width = "100%"; });
 
-      setTimeout(function(){ location.href = destinoFinal(); }, CONFIG.REDIRECIONAR_MS);
+      setTimeout(function(){ location.href = targetUrl; }, CONFIG.REDIRECIONAR_MS);
     }, CONFIG.VERIFICANDO_MS);
   });
 })();
